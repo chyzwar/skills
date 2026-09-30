@@ -1,0 +1,20 @@
+{
+  "name": "chyzwar-skills",
+  "owner": {
+    "name": "Marcin Chyzwar",
+    "email": "marcin@mapka.dev"
+  },
+  "metadata": {
+    "description": "Personal Claude Code skills by chyzwar",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "chyzwar",
+      "source": "./plugins/chyzwar",
+      "description": "General-purpose personal skills.",
+      "version": "0.1.0",
+      "strict": true
+    }
+  ]
+}

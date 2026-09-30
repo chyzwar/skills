@@ -1,0 +1,10 @@
+{
+  "name": "chyzwar",
+  "version": "0.1.0",
+  "description": "General-purpose personal skills.",
+  "author": {
+    "name": "Marcin Chyzwar",
+    "email": "marcin@mapka.dev"
+  },
+  "license": "MIT"
+}
