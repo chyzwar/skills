@@ -1,6 +1,21 @@
 ---
 name: beginner-writing-plans
 description: Use when you have a spec or requirements for a multi-step task, before touching code
+hooks:
+  PostToolUse:
+    - matcher: "*"
+      hooks:
+        - type: command
+          command: bash "${CLAUDE_PLUGIN_ROOT}/scripts/context-guard"
+  UserPromptSubmit:
+    - hooks:
+        - type: command
+          command: bash "${CLAUDE_PLUGIN_ROOT}/scripts/context-guard"
+  SessionStart:
+    - matcher: compact
+      hooks:
+        - type: command
+          command: bash "${CLAUDE_PLUGIN_ROOT}/scripts/context-guard"
 ---
 
 # Writing Plans
@@ -13,8 +28,10 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Context:** If working in an isolated worktree, it should have been created via the `superpowers:using-git-worktrees` skill at execution time.
 
-**Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
+**Save plans to:** `docs/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
+
+**Context reminder:** If a hook reports that the context is large, save the plan draft to its file first, then stop and ask your human partner to run `/compact`. After compaction, re-read the saved draft in full and the spec before writing more; the conversation summary is not the plan.
 
 ## Scope Check
 
@@ -33,11 +50,10 @@ This structure informs the task decomposition. Each task should produce self-con
 
 ## Task Right-Sizing
 
-A task is the smallest unit that carries its own test cycle and is worth a
-fresh reviewer's gate. When drawing task boundaries: fold setup,
-configuration, scaffolding, and documentation steps into the task whose
-deliverable needs them; split only where a reviewer could meaningfully
-reject one task while approving its neighbor. Each task ends with an
+A task is the smallest unit that carries its own test cycle. When drawing
+task boundaries: fold setup, configuration, scaffolding, and documentation
+steps into the task whose deliverable needs them; split only where one task
+could be wrong while its neighbor is right. Each task ends with an
 independently testable deliverable.
 
 ## Step Granularity
@@ -56,7 +72,7 @@ independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use chyzwar:beginner-executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax; the executor ticks each one as it completes.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -102,8 +118,8 @@ owns the code, in that task's own step style.]
 **Interfaces:**
 - Consumes: [what this task uses from earlier tasks — exact signatures]
 - Produces: [what later tasks rely on — exact function names, parameter
-  and return types. A task's implementer sees only their own task; this
-  block is how they learn the names and types neighboring tasks use.]
+  and return types. The executor works one task's section at a time; this
+  block is how it learns the names and types neighboring tasks use.]
 
 - [ ] **Step 1: Write the failing test**
 
@@ -179,26 +195,9 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 ## Execution Handoff
 
 After saving and self-reviewing the plan, link it for your human partner
-to read. If they have already explicitly supplied an execution method, ask
-them to review the plan and confirm it captures what they want; wait for that
-review before implementation, then use the preserved method. Otherwise, ask
-them to review the plan and choose an execution method before implementation.
+to read and wait for their review before implementation:
 
-**When no execution method has already been supplied:**
+**"Plan complete and saved to `docs/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**
-
-- **Subagent-driven** - A fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review.
-- **Native** - I implement every task myself in this session, the way this harness runs work, then one fresh reviewer on the most capable model checks the whole branch. Cheapest and fastest; no independent review until the end. Runs well with a mid-tier session model, since the plan carries the design.
-
-**For this plan I recommend <one of the two>, because <one sentence from the plan: how much the tasks depend on each other's interfaces, how many there are, what a shipped mistake would cost>. Does the plan capture what you want, and which approach should we use?"**
-
-**When an execution method has already been supplied:**
-
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
-
-**If Subagent-driven chosen:**
-- **REQUIRED SUB-SKILL:** Use superpowers:subagent-driven-development
-
-**If Native chosen:**
-- **REQUIRED SUB-SKILL:** Use superpowers:executing-plans
+Once they confirm:
+- **REQUIRED SUB-SKILL:** Use chyzwar:beginner-executing-plans

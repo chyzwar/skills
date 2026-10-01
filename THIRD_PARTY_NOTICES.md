@@ -2,8 +2,9 @@
 
 ## superpowers
 
-`plugins/chyzwar/skills/beginner-writing-plans` and `plugins/chyzwar/skills/beginner-executing-plans`
-are derived from `skills/writing-plans` and `skills/executing-plans` in
+`plugins/chyzwar/skills/beginner-writing-plans`, `plugins/chyzwar/skills/beginner-executing-plans`
+and `plugins/chyzwar/skills/beginner-executing-plans/references/code-reviewer.md` are derived from
+`skills/writing-plans`, `skills/executing-plans` and `skills/requesting-code-review/code-reviewer.md` in
 [obra/superpowers](https://github.com/obra/superpowers) v6.4.2 (8ca22dba9a94f28898bbce59f2537ff4d87c747d).
 
 ```

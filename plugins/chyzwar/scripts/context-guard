@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Context management for the beginner plan skills, run as a hook.
+#
+# PostToolUse / UserPromptSubmit: read the current context size from the
+# transcript and, past BEGINNER_COMPACT_THRESHOLD tokens (default 500000),
+# tell Claude to reach a recoverable point and ask the user to /compact.
+# Reminds once per 100k bucket; the marker resets when usage drops again.
+#
+# SessionStart (source=compact): tell Claude to re-read the active plan and
+# report progress before continuing.
+#
+# Never blocks: any failure exits 0 with no output.
+set -u
+trap 'exit 0' ERR
+
+threshold=${BEGINNER_COMPACT_THRESHOLD:-500000}
+bucket_size=100000
+
+input=$(cat)
+
+field() {
+  printf '%s' "$input" | grep -o "\"$1\":\"[^\"]*\"" | head -n 1 | sed 's/^"[^"]*":"//; s/"$//'
+}
+
+json_escape() {
+  sed 's/\\/\\\\/g; s/"/\\"/g' | awk 'BEGIN { ORS = "" } NR > 1 { print "\\n" } { print }'
+}
+
+emit() {
+  printf '{"hookSpecificOutput":{"hookEventName":"%s","additionalContext":"%s"}}\n' \
+    "$event" "$(printf '%s' "$1" | json_escape)"
+}
+
+reverse_lines() {
+  if command -v tac > /dev/null; then tac "$1"; else tail -r "$1"; fi
+}
+
+event=$(field hook_event_name)
+
+if [ "$event" = "SessionStart" ]; then
+  [ "$(field source)" = "compact" ] || exit 0
+  cwd=$(field cwd)
+  # shellcheck disable=SC2012 # ls -t gives newest-first; plan filenames are dated slugs
+  plans=$(cd "${cwd:-.}" 2> /dev/null && ls -t docs/plans/*.md 2> /dev/null \
+    | while read -r p; do grep -q '^[[:space:]]*- \[ \]' "$p" && printf -- '- %s\n' "$p"; done | head -n 3)
+  emit "The context was just compacted. If you were writing or executing a plan with the chyzwar:beginner-writing-plans or chyzwar:beginner-executing-plans skill:
+1. If that skill's instructions are no longer in your context, invoke it again.
+2. Re-read the plan file in full, including its Execution Notes section, and run git log to see which commits exist.
+3. Tell your human partner where the work stands: tasks complete, the current task, and the first unticked step.
+4. Resume at the first unticked step. Trust the plan file and git log over your memory of the conversation.
+Plans with unticked steps, most recently modified first:
+${plans:-- none found under docs/plans/}"
+  exit 0
+fi
+
+transcript=$(field transcript_path)
+session=$(field session_id)
+[ -f "$transcript" ] && [ -n "$session" ] || exit 0
+
+line=$(reverse_lines "$transcript" | grep -v '"isSidechain":true' \
+  | grep '"type":"assistant"' | grep -m 1 '"usage":{')
+usage=${line##*\"usage\":\{}
+
+count() {
+  local n
+  n=$(printf '%s' "$usage" | grep -o "\"$1\":[0-9]*" | head -n 1 | cut -d: -f2)
+  printf '%s' "${n:-0}"
+}
+
+tokens=$(( $(count input_tokens) + $(count cache_read_input_tokens) + $(count cache_creation_input_tokens) ))
+
+marker_dir="${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}/context-guard"
+marker="$marker_dir/$session"
+
+if [ "$tokens" -lt "$threshold" ]; then
+  rm -f "$marker"
+  exit 0
+fi
+
+bucket=$(( tokens / bucket_size ))
+[ "$(cat "$marker" 2> /dev/null)" = "$bucket" ] && exit 0
+mkdir -p "$marker_dir"
+printf '%s\n' "$bucket" > "$marker"
+
+emit "Context is at about $(( tokens / 1000 ))k tokens (threshold $(( threshold / 1000 ))k). Finish the current step to a recoverable state: output read, checkbox ticked if it passed, rulings noted, work committed (or the plan draft saved). Do not start the next step. Then stop and ask your human partner to run /compact; you cannot run it yourself. After compaction, re-read the plan file and resume from its first unticked step."

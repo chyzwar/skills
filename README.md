@@ -25,6 +25,10 @@ plugins/<plugin>/
 3. Bump the plugin version in `plugins/chyzwar/.claude-plugin/plugin.json`.
 4. Run `claude plugin validate .` before pushing.
 
+## Configuration
+
+- `BEGINNER_COMPACT_THRESHOLD`: context size in tokens at which the beginner plan skills ask you to run `/compact` (default `500000`).
+
 ## License
 
 MIT
