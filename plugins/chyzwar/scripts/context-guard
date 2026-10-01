@@ -82,4 +82,4 @@ bucket=$(( tokens / bucket_size ))
 mkdir -p "$marker_dir"
 printf '%s\n' "$bucket" > "$marker"
 
-emit "Context is at about $(( tokens / 1000 ))k tokens (threshold $(( threshold / 1000 ))k). Finish the current step to a recoverable state: output read, checkbox ticked if it passed, rulings noted, work committed (or the plan draft saved). Do not start the next step. Then stop and ask your human partner to run /compact; you cannot run it yourself. After compaction, re-read the plan file and resume from its first unticked step."
+emit "Context is at about $(( tokens / 1000 ))k tokens (threshold $(( threshold / 1000 ))k). Reach a recoverable point: the current step's output read, its checkbox ticked if it passed, rulings noted, work committed (or the plan draft saved). Do not start the next step. During a your-turn step, wait for the learner's next pause and do not commit their unfinished code. Then stop and ask your human partner to run /compact; you cannot run it yourself. After compaction, re-read the plan file and resume from its first unticked step."

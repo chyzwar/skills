@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- fill: feature name --> — plan overview</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2328; --muted: #5d6670; --card: #ffffff;
+    --border: #e3e0d8; --accent: #2f6fde; --yours: #fff4d6; --yours-border: #e0a526;
+    --done: #e5f4ea; --done-border: #3a9d5d; --current: #e8f0fe;
+    --code-bg: #f1efe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e6e6; --muted: #9aa3ad; --card: #1f2227;
+      --border: #33373e; --accent: #7aa7ff; --yours: #3a3220; --yours-border: #d19b2a;
+      --done: #1d3326; --done-border: #4fb878; --current: #1f2b40;
+      --code-bg: #272a30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 4px; }
+  h2 { font-size: 1.35rem; margin: 48px 0 12px; padding-top: 8px; border-top: 1px solid var(--border); }
+  h3 { font-size: 1.1rem; margin: 0 0 6px; }
+  p, li { max-width: 70ch; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  .subtitle { color: var(--muted); margin: 0 0 16px; }
+  .progress { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+  .progress-bar { flex: 1; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+  .progress-bar span { display: block; height: 100%; background: var(--done-border); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 0.9rem; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .diagram { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; }
+  pre.mermaid { margin: 0; white-space: pre; font-size: 0.85rem; }
+  .task {
+    background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--border);
+    border-radius: 10px; padding: 16px 20px; margin: 16px 0;
+  }
+  .task[data-status="current"] { border-left-color: var(--accent); background: var(--current); }
+  .task[data-status="done"] { border-left-color: var(--done-border); background: var(--done); }
+  .task header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .status { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+  .task[data-status="done"] .status::before { content: "✓ "; color: var(--done-border); }
+  .task[data-status="current"] .status::before { content: "▶ "; color: var(--accent); }
+  .steps { list-style: none; padding: 0; margin: 8px 0 0; }
+  .steps li { padding: 4px 8px; border-radius: 6px; }
+  .steps li.yours { background: var(--yours); border: 1px solid var(--yours-border); margin: 4px 0; }
+  .steps li.yours::before { content: "🧑 Your turn: "; font-weight: 600; }
+  .concepts { color: var(--muted); font-size: 0.95rem; }
+  dl { margin: 0; }
+  dt { font-weight: 600; margin-top: 12px; }
+  dd { margin: 2px 0 0 0; }
+</style>
+</head>
+<body>
+<main>
+
+<h1><!-- fill: feature name --></h1>
+<p class="subtitle"><!-- fill: the plan's Goal, in plain words --></p>
+
+<div class="progress">
+  <div class="progress-bar"><span id="progress-bar" style="width: 0%"></span></div>
+  <span id="progress-text">0 of <!-- fill: task count --> tasks done</span>
+</div>
+<div class="legend">
+  <span><i style="background: var(--yours); border: 1px solid var(--yours-border)"></i>You write this</span>
+  <span><i style="background: var(--current); border: 1px solid var(--accent)"></i>In progress</span>
+  <span><i style="background: var(--done); border: 1px solid var(--done-border)"></i>Done</span>
+</div>
+
+<h2>What we're building</h2>
+<!-- fill: 2-4 short paragraphs. What it does, from the point of view of someone using it.
+     What it will look like when it runs (an example session or output in <code>/<pre>).
+     What the learner will have learned by the end. -->
+
+<h2>The big picture</h2>
+<!-- fill: one or two sentences on how the pieces fit together. -->
+<div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  %% fill: the files/components and how data moves between them
+</pre>
+</div>
+
+<h2>The road map</h2>
+<!-- fill: one sentence on the order of the tasks and why. -->
+<div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  %% fill: one node per task, in order; one node per your-turn step, marked :::yours
+  classDef yours fill:#fff4d6,stroke:#e0a526,color:#1f2328
+</pre>
+</div>
+
+<h2>The tasks</h2>
+
+<!-- fill: one <section class="task"> per task, in plan order. The executor updates
+     data-status (todo | current | done) and the .status text as work progresses.
+     Mark the first task data-status="current". -->
+<section class="task" id="task-1" data-status="current">
+  <header>
+    <h3>Task 1: <!-- fill: name --></h3>
+    <span class="status">0 of <!-- fill: step count --> steps</span>
+  </header>
+  <p><!-- fill: what this task does and why it comes now --></p>
+  <p class="concepts"><strong>New ideas:</strong> <!-- fill: concepts, each linking to the glossary --></p>
+  <p class="concepts"><strong>Files:</strong> <!-- fill: <code>paths</code> --></p>
+  <ol class="steps">
+    <!-- fill: one <li> per step, in plain words; add class="yours" to your-turn steps -->
+  </ol>
+</section>
+
+<h2>Decisions we made</h2>
+<dl>
+  <!-- fill: one <dt>question</dt><dd>answer — why</dd> per Decisions line -->
+</dl>
+
+<h2>Glossary</h2>
+<dl>
+  <!-- fill: one <dt id="term-slug">term</dt><dd>plain definition, with a tiny example if it helps</dd>
+       per term used anywhere on this page or in the plan -->
+</dl>
+
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  mermaid.initialize({ startOnLoad: true, theme: dark ? "dark" : "default" });
+</script>
+</body>
+</html>
