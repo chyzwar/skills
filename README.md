@@ -9,8 +9,8 @@ Personal [Claude Code](https://claude.com/claude-code) skills, packaged as a plu
 /plugin install chyzwar@chyzwar-skills
 ```
 
-The beginner plan skills also use skills from [superpowers](https://github.com/obra/superpowers)
-(test-driven development, debugging, verification, git worktrees, finishing a branch). Install it too:
+The beginner plan skills and `shipping-to-linear` also use skills from [superpowers](https://github.com/obra/superpowers)
+(test-driven development, debugging, verification, git worktrees, finishing a branch, code review). Install it too:
 
 ```
 /plugin install superpowers@claude-plugins-official
@@ -93,6 +93,29 @@ back later; Claude resumes from the first unticked step.
 Once the session's context passes `BEGINNER_COMPACT_THRESHOLD` tokens, Claude finishes the current step and
 asks you to run `/compact`. After compaction it re-reads the plan, tells you where things stand, and
 continues.
+
+### Shipping to Linear
+
+`shipping-to-linear` turns whatever is in the working tree into a Linear ticket, a feature branch, a reviewed
+push, and a PR. It needs the [Linear MCP server](https://linear.app/docs/mcp) and an authenticated `gh`.
+
+```
+> ship this
+```
+
+| Step | What happens |
+|------|--------------|
+| Scope | Everything not already on the base branch or in an open PR ships. On a branch that already has a PR, the new branch forks from `origin/<base>` so the old commits stay out. |
+| Ticket | Claude writes a title and description from the diff and waits for your approval, then creates the issue assigned to you. |
+| Branch | Named after the repo's existing branches (`feature/eng-71-…` by default), carrying the ticket identifier so Linear links it. |
+| Commit | Runs the repo's lint, build and tests, stages only the in-scope paths, and commits in the repo's message style. |
+| Review | Runs `superpowers:requesting-code-review` on the PR diff before pushing and fixes Critical and Important findings. |
+| PR | Asks before opening it against the base branch. The body carries the review verdict and links the ticket without a closing keyword. |
+| Linear | Comments the PR link on the issue. |
+
+The base branch, Linear team, verify commands and commit format come from the repo's `CLAUDE.md` / `AGENTS.md`
+when it names them. Otherwise the skill uses the GitHub default branch, the team key in existing branch names,
+and the scripts of the packages that changed. It never force-pushes.
 
 ## Layout
 
